@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ExamTrack">
+  <meta name="description" content="BPSC & SSC CGL Daily Activity Tracker">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>ExamTrack – BPSC & SSC CGL</title>
+
+  <style>
+    /* ── Fonts ── */
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0a0f;
+      --bg2:       #111118;
+      --bg3:       #1a1a24;
+      --border:    #2a2a3a;
+      --text:      #e8e8f0;
+      --text2:     #8888a8;
+      --accent:    #facc15;
+      --accent2:   #f59e0b;
+      --green:     #22c55e;
+      --yellow:    #eab308;
+      --red:       #ef4444;
+      --purple:    #8b5cf6;
+      --r:         12px;
+      --r2:        8px;
+      --nav-h:     72px;
+      --header-h:  90px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    #app { height: 100%; }
+
+    /* ── App Shell ── */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* ── Header ── */
+    .app-header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 10px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 38px; height: 38px;
+      background: var(--accent);
+      color: #000;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700; font-size: 13px;
+      letter-spacing: 0;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1;
+    }
+    .brand-sub {
+      font-size: 10px;
+      color: var(--text2);
+      font-family: 'JetBrains Mono', monospace;
+      margin-top: 2px;
+    }
+    .stat-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: #1a1a10;
+      border: 1px solid #facc1544;
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+    .day-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+    }
+    .day-badge {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--badge-color, var(--text2));
+    }
+    .total-hours {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text2);
+    }
+
+    /* ── View Content ── */
+    .view-content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px;
+      padding-bottom: calc(var(--nav-h) + 16px);
+      -webkit-overflow-scrolling: touch;
+    }
+    .view-content::-webkit-scrollbar { display: none; }
+
+    /* ── Bottom Nav ── */
+    .bottom-nav {
+      display: flex;
+      height: var(--nav-h);
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      position: sticky;
+      bottom: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text2);
+      transition: color 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      padding: 8px 0;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-icon { font-size: 20px; line-height: 1; }
+    .nav-label { font-size: 10px; font-weight: 600; letter-spacing: 0.3px; }
+
+    /* ── Today View ── */
+    .today-view { display: flex; flex-direction: column; gap: 16px; }
+
+    .date-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .date-nav {
+      width: 44px; height: 44px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+      color: var(--text);
+      font-size: 22px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s;
+    }
+    .date-nav:active { background: var(--border); }
+    .date-nav:disabled { opacity: 0.3; cursor: default; }
+    .date-display { flex: 1; text-align: center; }
+    .date-main { font-size: 15px; font-weight: 700; }
+    .date-sub { font-size: 11px; color: var(--accent); margin-top: 2px; }
+
+    /* Alert banner */
+    .alert-banner {
+      padding: 12px 14px;
+      border-radius: var(--r2);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .alert-banner.warning {
+      background: #ef444415;
+      border: 1px solid #ef444444;
+      color: #fca5a5;
+    }
+
+    /* Bad Day Row */
+    .bad-day-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px 16px;
+    }
+    .bad-day-title { font-size: 14px; font-weight: 700; }
+    .bad-day-desc  { font-size: 11px; color: var(--text2); margin-top: 2px; }
+    .toggle-btn {
+      min-width: 56px; height: 36px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      color: var(--text2);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .toggle-btn.active {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
+
+    /* Tasks Section */
+    .tasks-section { display: flex; flex-direction: column; gap: 10px; }
+    .section-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: var(--text2);
+      margin-bottom: 4px;
+    }
+    .badge-min {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      background: var(--purple);
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .task-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .task-card.done {
+      border-color: #22c55e44;
+      background: #22c55e08;
+    }
+    .task-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .task-check { display: none; }
+    .task-check-box {
+      width: 24px; height: 24px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .task-check:checked ~ .task-check-box {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .task-check:checked ~ .task-check-box::after {
+      content: '';
+      display: block;
+      width: 5px; height: 9px;
+      border: 2px solid #000;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+    .task-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .task-icon { font-size: 20px; flex-shrink: 0; }
+    .task-name {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .task-slot {
+      font-size: 11px;
+      color: var(--text2);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .task-hours { flex-shrink: 0; }
+    .hours-input {
+      width: 58px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      padding: 8px 4px;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+    .hours-input::-webkit-inner-spin-button,
+    .hours-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .hours-input::placeholder { color: var(--text2); font-size: 11px; }
+    .hours-input:focus { border-color: var(--accent); }
+
+    /* Progress */
+    .progress-wrap {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px 16px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text2);
+      margin-bottom: 10px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .progress-track {
+      height: 10px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: visible;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.4s ease, background 0.3s;
+    }
+    .progress-marker {
+      position: absolute;
+      top: -3px;
+      width: 2px;
+      height: 16px;
+      background: var(--text2);
+      border-radius: 1px;
+      transform: translateX(-50%);
+    }
+    .progress-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text2);
+      margin-top: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    /* Save button */
+    .save-btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: var(--r);
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .save-btn:active { opacity: 0.85; transform: scale(0.98); }
+
+    /* ── Journal View ── */
+    .journal-view { display: flex; flex-direction: column; gap: 16px; }
+    .journal-entry { display: flex; flex-direction: column; gap: 12px; }
+    .journal-field { display: flex; flex-direction: column; gap: 6px; }
+    .journal-label { font-size: 13px; font-weight: 700; color: var(--text2); }
+    .journal-textarea {
+      width: 100%;
+      min-height: 90px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      padding: 12px 14px;
+      resize: none;
+      outline: none;
+      line-height: 1.6;
+      transition: border-color 0.15s;
+    }
+    .journal-textarea:focus { border-color: var(--accent); }
+    .journal-textarea::placeholder { color: var(--text2); font-size: 13px; }
+
+    /* Recent entries */
+    .recent-entries { display: flex; flex-direction: column; gap: 10px; }
+    .entry-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 12px 14px;
+    }
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .entry-date { font-size: 12px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+    .entry-badge { font-size: 11px; font-weight: 700; }
+    .entry-did, .entry-wrong {
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.5;
+      margin-top: 4px;
+    }
+
+    /* ── Weekly View ── */
+    .weekly-view { display: flex; flex-direction: column; gap: 20px; }
+    .report-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .stat-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px;
+    }
+    .stat-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text2);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* Bar chart */
+    .week-bar-chart { display: flex; flex-direction: column; gap: 10px; }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bar-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text2);
+      width: 32px;
+      flex-shrink: 0;
+    }
+    .bar-track {
+      flex: 1;
+      height: 28px;
+      background: var(--bg3);
+      border-radius: var(--r2);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--r2);
+      transition: width 0.4s ease;
+      min-width: 4px;
+    }
+    .bar-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text2);
+      width: 60px;
+      flex-shrink: 0;
+      text-align: right;
+    }
+
+    /* Highlights */
+    .highlight-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .highlight-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px;
+      text-align: center;
+    }
+    .highlight-card.best  { border-color: #22c55e44; }
+    .highlight-card.worst { border-color: #ef444444; }
+    .hl-icon  { font-size: 22px; }
+    .hl-label { font-size: 11px; color: var(--text2); margin: 4px 0 2px; font-weight: 600; }
+    .hl-val   { font-size: 12px; font-weight: 700; line-height: 1.4; }
+
+    /* Summary box */
+    .summary-box {
+      padding: 14px 16px;
+      border-radius: var(--r);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .summary-box.good { background: #22c55e15; border: 1px solid #22c55e44; color: #86efac; }
+    .summary-box.ok   { background: #eab30815; border: 1px solid #eab30844; color: #fde68a; }
+    .summary-box.bad  { background: #ef444415; border: 1px solid #ef444444; color: #fca5a5; }
+
+    /* ── Monthly View ── */
+    .monthly-view { display: flex; flex-direction: column; gap: 16px; }
+
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+    .leg {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text2);
+    }
+    .leg-dot {
+      width: 10px; height: 10px;
+      border-radius: 3px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-header {
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text2);
+      padding: 4px 0;
+      font-weight: 600;
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+    .cal-today { box-shadow: 0 0 0 2px var(--accent); }
+    .cal-empty { aspect-ratio: 1; }
+    .cal-future { opacity: 0.3; }
+    .cal-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .cal-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-h) + 16px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 10px 24px;
+      border-radius: 99px;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── Scrollbar (desktop) ── */
+    @media (min-width: 481px) {
+      .view-content::-webkit-scrollbar { width: 4px; display: block; }
+      .view-content::-webkit-scrollbar-track { background: transparent; }
+      .view-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div style="display:flex;align-items:center;justify-content:center;height:100%;color:#666;font-family:monospace">
+      Loading ExamTrack…
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
